@@ -1,0 +1,30 @@
+# Docker-compose for connecting to existing Verifai network
+# Connects to the Verifai Redis instance at redis://redis:6379/0
+
+services:
+  backend:
+    build:
+      context: ./backend
+    ports:
+      - "8001:8001"
+    environment:
+      - REDIS_URL=redis://redis:6379/0
+    networks:
+      - verifai-network
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+    ports:
+      - "3001:3001"
+    depends_on:
+      - backend
+    networks:
+      - verifai-network
+    restart: unless-stopped
+
+networks:
+  verifai-network:
+    external: true
+    name: source_verifai-network
